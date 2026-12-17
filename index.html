@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>색상 조합·팔레트 생성기</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-subtle: #f0f2f5;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --text: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --accent: #111827;
+      --accent-text: #ffffff;
+      --accent-hover: #1f2937;
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.08);
+      --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.05);
+      --shadow-md: 0 10px 30px rgba(17, 24, 39, 0.07), 0 2px 6px rgba(17, 24, 39, 0.04);
+      --shadow-lg: 0 16px 40px rgba(17, 24, 39, 0.14);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-subtle: #1f242e;
+      --border: #262c38;
+      --border-strong: #374151;
+      --text: #f3f4f6;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #f3f4f6;
+      --accent-text: #0f1115;
+      --accent-hover: #ffffff;
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.12);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.38);
+      --shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.55);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .app {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      height: 28px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .brand-dot {
+      width: 16px;
+      height: 20px;
+      border-radius: 999px;
+      margin-left: -4px;
+      border: 2px solid var(--surface);
+      transition: background-color 0.3s ease;
+    }
+
+    .brand-dot:first-child {
+      margin-left: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+    }
+
+    .brand-text p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.12s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.97);
+    }
+
+    .icon-btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Controls Bar */
+    .controls-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .mode-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mode-btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.86rem;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+
+    .mode-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    .mode-btn.active {
+      background: var(--text);
+      color: var(--bg);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .generate-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+    }
+
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+      white-space: nowrap;
+      transition: background-color 0.18s ease, transform 0.12s ease, opacity 0.18s ease;
+    }
+
+    .primary-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.97);
+    }
+
+    .primary-btn svg {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.35s ease;
+    }
+
+    .primary-btn.spinning svg {
+      transform: rotate(180deg);
+    }
+
+    .kbd-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    /* Palette Strip */
+    .palette-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      min-height: 360px;
+      background: var(--surface);
+    }
+
+    .swatch {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 14px 24px;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.32s cubic-bezier(0.22, 1, 0.36, 1), transform 0.18s ease;
+      overflow: hidden;
+    }
+
+    .swatch:focus-visible {
+      outline: 3px solid var(--text);
+      outline-offset: -3px;
+      z-index: 2;
+    }
+
+    .swatch-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 36px;
+    }
+
+    .swatch-index {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      opacity: 0.62;
+      padding: 3px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .lock-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid var(--swatch-pill-border);
+      background: var(--swatch-pill-bg);
+      color: var(--swatch-fg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s ease, background-color 0.2s ease, opacity 0.2s ease;
+      backdrop-filter: blur(4px);
+    }
+
+    .lock-btn:hover {
+      transform: scale(1.08);
+      background: var(--swatch-pill-hover);
+    }
+
+    .lock-btn:active {
+      transform: scale(0.95);
+    }
+
+    .lock-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .swatch-middle {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin: auto 0;
+      padding: 12px 0;
+    }
+
+    .lock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--swatch-pill-bg);
+      border: 1px solid var(--swatch-pill-border);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+    }
+
+    .swatch.is-locked .lock-badge {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .copy-cue {
+      font-size: 0.76rem;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--swatch-pill-bg);
+      border: 1px solid var(--swatch-pill-border);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      pointer-events: none;
+    }
+
+    .swatch:hover .copy-cue {
+      opacity: 0.95;
+      transform: translateY(0);
+    }
+
+    .swatch-info {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      width: 100%;
+    }
+
+    .swatch-hex {
+      font-family: var(--font-mono);
+      font-size: 1.38rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      line-height: 1.2;
+      padding: 3px 8px;
+      border-radius: 8px;
+      transition: background-color 0.15s ease;
+    }
+
+    .swatch:hover .swatch-hex {
+      background: var(--swatch-pill-bg);
+    }
+
+    .swatch-rgb {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 500;
+      opacity: 0.8;
+      padding: 3px 8px;
+      border-radius: 6px;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .swatch-rgb:hover {
+      opacity: 1;
+      background: var(--swatch-pill-bg);
+    }
+
+    /* Export / Action Bar */
+    .action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .secondary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .secondary-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-subtle);
+    }
+
+    .secondary-btn:active {
+      transform: scale(0.97);
+    }
+
+    .secondary-btn svg {
+      width: 15px;
+      height: 15px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .save-btn {
+      background: var(--surface);
+      border-color: var(--border-strong);
+      font-weight: 600;
+    }
+
+    /* Lower Two-Column Grid */
+    .lower-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .panel-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .panel-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .panel-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .clear-all-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 4px 9px;
+      border-radius: 8px;
+      transition: all 0.16s ease;
+    }
+
+    .clear-all-btn:hover {
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .clear-all-btn.confirming {
+      color: var(--danger);
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      font-weight: 600;
+    }
+
+    /* Live UI Preview Card */
+    .preview-stage {
+      border-radius: var(--radius-md);
+      padding: 20px;
+      border: 1px solid var(--border);
+      transition: background-color 0.32s ease, border-color 0.32s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .preview-card {
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(128, 128, 128, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: background-color 0.32s ease, color 0.32s ease, border-color 0.32s ease;
+    }
+
+    .preview-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preview-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      transition: background-color 0.32s ease, color 0.32s ease;
+    }
+
+    .preview-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      transition: background-color 0.32s ease, color 0.32s ease;
+    }
+
+    .preview-heading {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+      transition: color 0.32s ease;
+    }
+
+    .preview-body {
+      margin: 0;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      opacity: 0.88;
+      transition: color 0.32s ease;
+    }
+
+    .preview-accent-bar {
+      height: 6px;
+      border-radius: 999px;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .preview-accent-bar span {
+      flex: 1;
+      transition: background-color 0.32s ease;
+    }
+
+    .preview-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    .preview-cta {
+      height: 38px;
+      padding: 0 18px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.86rem;
+      font-weight: 700;
+      transition: transform 0.14s ease, filter 0.18s ease, background-color 0.32s ease, color 0.32s ease;
+    }
+
+    .preview-cta:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .preview-cta:active {
+      transform: scale(0.97);
+    }
+
+    .preview-ghost-btn {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1.5px solid currentColor;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: opacity 0.16s ease, color 0.32s ease, border-color 0.32s ease;
+    }
+
+    .preview-ghost-btn:hover {
+      opacity: 0.8;
+    }
+
+    .role-legend {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .role-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .role-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(128, 128, 128, 0.25);
+      transition: background-color 0.3s ease;
+    }
+
+    /* Saved Palettes */
+    .saved-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 292px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .saved-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .saved-list::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
+    }
+
+    .saved-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      transition: border-color 0.18s ease, transform 0.14s ease, background-color 0.18s ease;
+      cursor: pointer;
+    }
+
+    .saved-item:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-subtle);
+    }
+
+    .saved-bar {
+      display: flex;
+      width: 112px;
+      height: 40px;
+      border-radius: 9px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid rgba(128, 128, 128, 0.18);
+    }
+
+    .saved-bar span {
+      flex: 1;
+      height: 100%;
+    }
+
+    .saved-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .saved-meta-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .saved-style {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .saved-time {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+    }
+
+    .saved-hexes {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .delete-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .delete-btn:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .delete-btn svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .empty-state {
+      flex: 1;
+      min-height: 180px;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 24px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .empty-state svg {
+      width: 28px;
+      height: 28px;
+      opacity: 0.55;
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      z-index: 1000;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: var(--text);
+      color: var(--bg);
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      transform: translateY(12px) scale(0.96);
+      transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .toast-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      flex-shrink: 0;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding-top: 4px;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .lower-grid {
+        grid-template-columns: 1fr;
+      }
+      .palette-strip {
+        min-height: 310px;
+      }
+      .swatch-hex {
+        font-size: 1.16rem;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app {
+        padding: 14px 14px 36px;
+        gap: 14px;
+      }
+
+      .controls-card {
+        padding: 12px;
+      }
+
+      .mode-group {
+        width: 100%;
+      }
+
+      .mode-btn {
+        height: 34px;
+        padding: 0 11px;
+        font-size: 0.82rem;
+      }
+
+      .generate-wrap {
+        width: 100%;
+        margin-left: 0;
+      }
+
+      .primary-btn {
+        width: 100%;
+        height: 44px;
+      }
+
+      .kbd-hint {
+        display: none;
+      }
+
+      .palette-strip {
+        grid-template-columns: 1fr;
+        min-height: 0;
+      }
+
+      .swatch {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 16px;
+        min-height: 82px;
+        text-align: left;
+      }
+
+      .swatch-top {
+        width: auto;
+        order: 3;
+        gap: 8px;
+      }
+
+      .swatch-index {
+        display: none;
+      }
+
+      .swatch-middle {
+        order: 2;
+        margin: 0 auto 0 10px;
+        padding: 0;
+        flex-direction: row;
+      }
+
+      .copy-cue {
+        display: none;
+      }
+
+      .swatch-info {
+        order: 1;
+        width: auto;
+        align-items: flex-start;
+        gap: 2px;
+      }
+
+      .swatch-hex {
+        font-size: 1.15rem;
+        padding: 0;
+      }
+
+      .swatch-rgb {
+        padding: 0;
+        font-size: 0.74rem;
+      }
+
+      .action-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .action-group {
+        width: 100%;
+      }
+
+      .action-group .secondary-btn {
+        flex: 1;
+        min-width: 0;
+        padding: 0 10px;
+        font-size: 0.82rem;
+      }
+
+      .saved-bar {
+        width: 88px;
+        height: 36px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-mark" id="brandMark" aria-hidden="true">
+          <span class="brand-dot"></span>
+          <span class="brand-dot"></span>
+          <span class="brand-dot"></span>
+          <span class="brand-dot"></span>
+          <span class="brand-dot"></span>
+        </div>
+        <div class="brand-text">
+          <h1>색상 조합·팔레트 생성기</h1>
+          <p>클릭으로 복사하고, 마음에 드는 색상은 고정해서 조합해 보세요</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="themeToggle" aria-label="테마 전환">
+          <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+          <span id="themeLabel">다크 모드</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="controls-card" aria-label="팔레트 스타일 및 생성 컨트롤">
+      <div class="mode-group" id="modeGroup" role="radiogroup" aria-label="팔레트 스타일">
+        <button type="button" class="mode-btn active" data-mode="random" role="radio" aria-checked="true">자유 랜덤</button>
+        <button type="button" class="mode-btn" data-mode="pastel" role="radio" aria-checked="false">파스텔</button>
+        <button type="button" class="mode-btn" data-mode="analogous" role="radio" aria-checked="false">유사색</button>
+        <button type="button" class="mode-btn" data-mode="complementary" role="radio" aria-checked="false">보색</button>
+        <button type="button" class="mode-btn" data-mode="monochromatic" role="radio" aria-checked="false">단색 톤</button>
+        <button type="button" class="mode-btn" data-mode="dark" role="radio" aria-checked="false">다크 무드</button>
+      </div>
+
+      <div class="generate-wrap">
+        <span class="kbd-hint"><span class="kbd">Space</span> 키로 빠르게 생성</span>
+        <button type="button" class="primary-btn" id="generateBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+            <path d="M16 16h5v5"></path>
+          </svg>
+          <span>새 팔레트 생성</span>
+        </button>
+      </div>
+    </section>
+
+    <main>
+      <section class="palette-strip" id="paletteStrip" aria-label="5색 팔레트"></section>
+    </main>
+
+    <section class="action-bar" aria-label="내보내기 및 저장">
+      <div class="action-group">
+        <button type="button" class="secondary-btn" id="copyCssBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+          </svg>
+          <span>CSS 변수 복사</span>
+        </button>
+
+        <button type="button" class="secondary-btn" id="copyAllHexBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+          </svg>
+          <span>전체 HEX 복사</span>
+        </button>
+      </div>
+
+      <div class="action-group">
+        <button type="button" class="secondary-btn save-btn" id="savePaletteBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path>
+          </svg>
+          <span>팔레트 저장</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="lower-grid">
+      <article class="panel" aria-label="실시간 UI 미리보기">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <h2 class="panel-title">실시간 UI 미리보기</h2>
+          </div>
+          <span class="panel-sub" id="previewModeLabel">현재 팔레트 자동 적용</span>
+        </div>
+
+        <div class="preview-stage" id="previewStage">
+          <div class="preview-card" id="previewCard">
+            <div class="preview-top-row">
+              <span class="preview-badge" id="previewBadge">추천 조합</span>
+              <span class="preview-tag" id="previewTag">UI PREVIEW</span>
+            </div>
+            <h3 class="preview-heading" id="previewHeading">브랜드의 첫인상을 결정하는 색상 조합</h3>
+            <p class="preview-body" id="previewBody">
+              현재 생성된 5가지 색상이 배지, 배경, 텍스트, 주요 버튼에 자연스럽게 어우러지는 모습을 바로 확인해 보세요.
+            </p>
+            <div class="preview-accent-bar" id="previewAccentBar" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="preview-actions">
+              <button type="button" class="preview-cta" id="previewCta">시작하기</button>
+              <button type="button" class="preview-ghost-btn" id="previewGhostBtn">자세히 보기</button>
+            </div>
+          </div>
+
+          <div class="role-legend" id="roleLegend"></div>
+        </div>
+      </article>
+
+      <article class="panel" aria-label="저장된 팔레트">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <h2 class="panel-title">저장된 팔레트</h2>
+            <span class="panel-count" id="savedCount">0</span>
+          </div>
+          <button type="button" class="clear-all-btn" id="clearAllBtn" style="display:none;">전체 삭제</button>
+        </div>
+
+        <div id="savedContainer"></div>
+      </article>
+    </section>
+
+    <footer class="footer">
+      모든 색상은 브라우저에서 즉시 생성되며, 저장된 팔레트는 현재 기기(localStorage)에 보관됩니다.
+    </footer>
+  </div>
+
+  <div class="toast-container" aria-live="polite" aria-atomic="true">
+    <div class="toast" id="toast">
+      <span class="toast-swatch" id="toastSwatch" style="display:none;"></span>
+      <span id="toastText">복사 완료!</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY_SAVED = 'kr_palette_saved_v1';
+      const STORAGE_KEY_THEME = 'kr_palette_theme_v1';
+
+      const MODE_LABELS = {
+        random: '자유 랜덤',
+        pastel: '파스텔',
+        analogous: '유사색',
+        complementary: '보색',
+        monochromatic: '단색 톤',
+        dark: '다크 무드'
+      };
+
+      const state = {
+        mode: 'random',
+        colors: [],
+        locked: [false, false, false, false, false],
+        saved: [],
+        theme: 'light',
+        confirmClearTimer: null,
+        toastTimer: null
+      };
+
+      const el = {
+        brandDots: document.querySelectorAll('#brandMark .brand-dot'),
+        themeToggle: document.getElementById('themeToggle'),
+        themeIconSun: document.getElementById('themeIconSun'),
+        themeIconMoon: document.getElementById('themeIconMoon'),
+        themeLabel: document.getElementById('themeLabel'),
+        modeGroup: document.getElementById('modeGroup'),
+        generateBtn: document.getElementById('generateBtn'),
+        paletteStrip: document.getElementById('paletteStrip'),
+        copyCssBtn: document.getElementById('copyCssBtn'),
+        copyAllHexBtn: document.getElementById('copyAllHexBtn'),
+        savePaletteBtn: document.getElementById('savePaletteBtn'),
+        previewModeLabel: document.getElementById('previewModeLabel'),
+        previewStage: document.getElementById('previewStage'),
+        previewCard: document.getElementById('previewCard'),
+        previewBadge: document.getElementById('previewBadge'),
+        previewTag: document.getElementById('previewTag'),
+        previewHeading: document.getElementById('previewHeading'),
+        previewBody: document.getElementById('previewBody'),
+        previewAccentBar: document.querySelectorAll('#previewAccentBar span'),
+        previewCta: document.getElementById('previewCta'),
+        previewGhostBtn: document.getElementById('previewGhostBtn'),
+        roleLegend: document.getElementById('roleLegend'),
+        savedCount: document.getElementById('savedCount'),
+        clearAllBtn: document.getElementById('clearAllBtn'),
+        savedContainer: document.getElementById('savedContainer'),
+        toast: document.getElementById('toast'),
+        toastSwatch: document.getElementById('toastSwatch'),
+        toastText: document.getElementById('toastText')
+      };
+
+      /* Safe storage helpers */
+      function safeGetStorage(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function safeSetStorage(key, value) {
+        try {
+          window.localStorage.setItem(key, value);
+        } catch (err) {
+          // Ignore storage errors in restricted environments
+        }
+      }
+
+      /* Math & Color helpers */
+      function clamp(val, min, max) {
+        return Math.min(max, Math.max(min, val));
+      }
+
+      function randRange(min, max) {
+        return min + Math.random() * (max - min);
+      }
+
+      function wrapHue(h) {
+        const mod = h % 360;
+        return mod < 0 ? mod + 360 : mod;
+      }
+
+      function hslToRgb(h, s, l) {
+        const hh = wrapHue(h) / 360;
+        const ss = clamp(s, 0, 100) / 100;
+        const ll = clamp(l, 0, 100) / 100;
+
+        if (ss === 0) {
+          const v = Math.round(ll * 255);
+          return { r: v, g: v, b: v };
+        }
+
+        const q = ll < 0.5 ? ll * (1 + ss) : ll + ss - ll * ss;
+        const p = 2 * ll - q;
+        const hueToRgb = (t) => {
+          let tt = t;
+          if (tt < 0) tt += 1;
+          if (tt > 1) tt -= 1;
+          if (tt < 1 / 6) return p + (q - p) * 6 * tt;
+          if (tt < 1 / 2) return q;
+          if (tt < 2 / 3) return p + (q - p) * (2 / 3 - tt) * 6;
+          return p;
+        };
+
+        return {
+          r: Math.round(hueToRgb(hh + 1 / 3) * 255),
+          g: Math.round(hueToRgb(hh) * 255),
+          b: Math.round(hueToRgb(hh - 1 / 3) * 255)
+        };
+      }
+
+      function rgbToHex(r, g, b) {
+        const toHex = (n) => clamp(Math.round(n), 0, 255).toString(16).padStart(2, '0');
+        return ('#' + toHex(r) + toHex(g) + toHex(b)).toUpperCase();
+      }
+
+      function hexToRgb(hex) {
+        const clean = hex.replace('#', '');
+        const num = parseInt(clean, 16);
+        return {
+          r: (num >> 16) & 255,
+          g: (num >> 8) & 255,
+          b: num & 255
+        };
+      }
+
+      function rgbToHsl(r, g, b) {
+        const rr = r / 255;
+        const gg = g / 255;
+        const bb = b / 255;
+        const max = Math.max(rr, gg, bb);
+        const min = Math.min(rr, gg, bb);
+        let h = 0;
+        let s = 0;
+        const l = (max + min) / 2;
+
+        if (max !== min) {
+          const d = max - min;
+          s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+          switch (max) {
+            case rr:
+              h = (gg - bb) / d + (gg < bb ? 6 : 0);
+              break;
+            case gg:
+              h = (bb - rr) / d + 2;
+              break;
+            default:
+              h = (rr - gg) / d + 4;
+              break;
+          }
+          h /= 6;
+        }
+
+        return { h: h * 360, s: s * 100, l: l * 100 };
+      }
+
+      function hslToHex(h, s, l) {
+        const rgb = hslToRgb(h, s, l);
+        return rgbToHex(rgb.r, rgb.g, rgb.b);
+      }
+
+      function getRelativeLuminance(hex) {
+        const { r, g, b } = hexToRgb(hex);
+        const toLinear = (v) => {
+          const s = v / 255;
+          return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+        };
+        return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+      }
+
+      function getContrastRatio(hexA, hexB) {
+        const l1 = getRelativeLuminance(hexA);
+        const l2 = getRelativeLuminance(hexB);
+        const lighter = Math.max(l1, l2);
+        const darker = Math.min(l1, l2);
+        return (lighter + 0.05) / (darker + 0.05);
+      }
+
+      function getReadableTextColor(bgHex) {
+        const dark = '#111827';
+        const light = '#FFFFFF';
+        return getContrastRatio(bgHex, dark) >= getContrastRatio(bgHex, light) ? dark : light;
+      }
+
+      function formatRgb(hex) {
+        const { r, g, b } = hexToRgb(hex);
+        return `rgb(${r}, ${g}, ${b})`;
+      }
+
+      /* Palette generation by mode */
+      function getBaseHueFromLocked() {
+        const lockedIdx = state.locked.findIndex(Boolean);
+        if (lockedIdx >= 0 && state.colors[lockedIdx]) {
+          const rgb = hexToRgb(state.colors[lockedIdx]);
+          return rgbToHsl(rgb.r, rgb.g, rgb.b).h;
+        }
+        return randRange(0, 360);
+      }
+
+      function generateCandidateColors(mode) {
+        const baseHue = getBaseHueFromLocked();
+        const result = [];
+
+        if (mode === 'random') {
+          let h = randRange(0, 360);
+          for (let i = 0; i < 5; i++) {
+            h = wrapHue(h + randRange(48, 88));
+            const s = randRange(46, 86);
+            const l = randRange(26, 78);
+            result.push(hslToHex(h, s, l));
+          }
+          return result;
+        }
+
+        if (mode === 'pastel') {
+          const step = randRange(28, 65);
+          for (let i = 0; i < 5; i++) {
+            const h = wrapHue(baseHue + i * step + randRange(-10, 10));
+            const s = randRange(48, 76);
+            const l = randRange(78, 91);
+            result.push(hslToHex(h, s, l));
+          }
+          return result;
+        }
+
+        if (mode === 'analogous') {
+          const offsets = [-38, -19, 0, 19, 38];
+          const lightnesses = [32, 48, 58, 70, 82];
+          for (let i = 0; i < 5; i++) {
+            const h = wrapHue(baseHue + offsets[i] + randRange(-5, 5));
+            const s = randRange(52, 82);
+            const l = clamp(lightnesses[i] + randRange(-6, 6), 24, 88);
+            result.push(hslToHex(h, s, l));
+          }
+          return result;
+        }
+
+        if (mode === 'complementary') {
+          const compHue = wrapHue(baseHue + 180);
+          const specs = [
+            { h: baseHue, s: randRange(58, 82), l: randRange(24, 34) },
+            { h: wrapHue(baseHue + randRange(-8, 8)), s: randRange(56, 82), l: randRange(46, 58) },
+            { h: wrapHue(baseHue + randRange(-10, 10)), s: randRange(40, 68), l: randRange(76, 87) },
+            { h: wrapHue(compHue + randRange(-8, 8)), s: randRange(58, 84), l: randRange(48, 60) },
+            { h: wrapHue(compHue + randRange(-10, 10)), s: randRange(45, 72), l: randRange(72, 85) }
+          ];
+          return specs.map((p) => hslToHex(p.h, p.s, p.l));
+        }
+
+        if (mode === 'monochromatic') {
+          const baseS = randRange(42, 78);
+          const lightnesses = [18, 34, 52, 69, 86];
+          for (let i = 0; i < 5; i++) {
+            const h = wrapHue(baseHue + randRange(-4, 4));
+            const s = clamp(baseS + (i === 2 ? 6 : i === 4 ? -12 : 0) + randRange(-5, 5), 18, 88);
+            const l = clamp(lightnesses[i] + randRange(-3, 3), 14, 92);
+            result.push(hslToHex(h, s, l));
+          }
+          return result;
+        }
+
+        if (mode === 'dark') {
+          const accentHue = wrapHue(baseHue + randRange(35, 160));
+          const specs = [
+            { h: baseHue, s: randRange(18, 34), l: randRange(10, 16) },
+            { h: wrapHue(baseHue + randRange(-14, 14)), s: randRange(24, 44), l: randRange(18, 26) },
+            { h: wrapHue(baseHue + randRange(-20, 28)), s: randRange(28, 52), l: randRange(28, 38) },
+            { h: accentHue, s: randRange(36, 62), l: randRange(36, 48) },
+            { h: wrapHue(accentHue + randRange(-22, 22)), s: randRange(28, 58), l: randRange(54, 66) }
+          ];
+          return specs.map((p) => hslToHex(p.h, p.s, p.l));
+        }
+
+        return result;
+      }
+
+      function generatePalette(preserveLocked = true) {
+        const next = generateCandidateColors(state.mode);
+        const colors = [];
+        for (let i = 0; i < 5; i++) {
+          if (preserveLocked && state.locked[i] && state.colors[i]) {
+            colors.push(state.colors[i]);
+          } else {
+            colors.push(next[i]);
+          }
+        }
+        state.colors = colors;
+        renderAll();
+      }
+
+      /* Clipboard + Toast */
+      function copyText(text, message, swatchHex) {
+        const onSuccess = () => showToast(message, swatchHex);
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(onSuccess).catch(() => {
+            fallbackCopy(text);
+            onSuccess();
+          });
+        } else {
+          fallbackCopy(text);
+          onSuccess();
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+        } catch (err) {
+          // No-op if blocked
+        }
+        document.body.removeChild(ta);
+      }
+
+      function showToast(message, swatchHex) {
+        el.toastText.textContent = message;
+        if (swatchHex) {
+          el.toastSwatch.style.display = 'inline-block';
+          el.toastSwatch.style.backgroundColor = swatchHex;
+        } else {
+          el.toastSwatch.style.display = 'none';
+        }
+
+        el.toast.classList.add('show');
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => {
+          el.toast.classList.remove('show');
+        }, 1900);
+      }
+
+      /* SVG Icons */
+      function lockSvg(locked) {
+        if (locked) {
+          return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>';
+        }
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg>';
+      }
+
+      /* Rendering */
+      function renderPaletteStrip() {
+        const frag = document.createDocumentFragment();
+
+        state.colors.forEach((hex, idx) => {
+          const isLocked = state.locked[idx];
+          const fg = getReadableTextColor(hex);
+          const isDarkText = fg === '#111827';
+          const pillBg = isDarkText ? 'rgba(17, 24, 39, 0.08)' : 'rgba(255, 255, 255, 0.16)';
+          const pillHover = isDarkText ? 'rgba(17, 24, 39, 0.14)' : 'rgba(255, 255, 255, 0.26)';
+          const pillBorder = isDarkText ? 'rgba(17, 24, 39, 0.14)' : 'rgba(255, 255, 255, 0.24)';
+          const rgbText = formatRgb(hex);
+
+          const card = document.createElement('div');
+          card.className = 'swatch' + (isLocked ? ' is-locked' : '');
+          card.style.backgroundColor = hex;
+          card.style.color = fg;
+          card.style.setProperty('--swatch-fg', fg);
+          card.style.setProperty('--swatch-pill-bg', pillBg);
+          card.style.setProperty('--swatch-pill-hover', pillHover);
+          card.style.setProperty('--swatch-pill-border', pillBorder);
+          card.setAttribute('role', 'button');
+          card.setAttribute('tabindex', '0');
+          card.setAttribute('aria-label', `${idx + 1}번 색상 ${hex} 복사`);
+          card.dataset.index = String(idx);
+
+          card.innerHTML = `
+            <div class="swatch-top">
+              <span class="swatch-index">0${idx + 1}</span>
+              <button type="button" class="lock-btn" data-lock-index="${idx}" aria-label="${isLocked ? '고정 해제' : '색상 고정'}" aria-pressed="${isLocked}">
+                ${lockSvg(isLocked)}
+              </button>
+            </div>
+            <div class="swatch-middle">
+              <span class="lock-badge">고정됨</span>
+              <span class="copy-cue">클릭해서 복사</span>
+            </div>
+            <div class="swatch-info">
+              <div class="swatch-hex" data-copy-hex="${hex}">${hex}</div>
+              <div class="swatch-rgb" data-copy-rgb="${rgbText}" title="클릭해서 RGB 복사">${rgbText}</div>
+            </div>
+          `;
+
+          card.addEventListener('click', (e) => {
+            if (e.target.closest('.lock-btn')) return;
+            if (e.target.closest('.swatch-rgb')) {
+              copyText(rgbText, `복사 완료! (${rgbText})`, hex);
+              return;
+            }
+            copyText(hex, `복사 완료! (${hex})`, hex);
+          });
+
+          card.addEventListener('keydown', (e) => {
+            if (e.target.closest('.lock-btn')) return;
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              e.stopPropagation();
+              copyText(hex, `복사 완료! (${hex})`, hex);
+            }
+          });
+
+          const lockBtn = card.querySelector('.lock-btn');
+          lockBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.locked[idx] = !state.locked[idx];
+            renderPaletteStrip();
+            showToast(state.locked[idx] ? `${hex} 고정됨` : `${hex} 고정 해제`, hex);
+          });
+
+          frag.appendChild(card);
+        });
+
+        el.paletteStrip.innerHTML = '';
+        el.paletteStrip.appendChild(frag);
+
+        // Sync tiny brand dots
+        el.brandDots.forEach((dot, i) => {
+          dot.style.backgroundColor = state.colors[i] || '#111827';
+        });
+      }
+
+      function renderLivePreview() {
+        const sorted = [...state.colors].sort((a, b) => getRelativeLuminance(b) - getRelativeLuminance(a));
+        const lightest = sorted[0];
+        const soft = sorted[1];
+        const mid = sorted[2];
+        const rich = sorted[3];
+        const darkest = sorted[4];
+
+        const isDarkMood = state.mode === 'dark';
+
+        const stageBg = isDarkMood ? darkest : lightest;
+        const cardBg = isDarkMood ? rich : '#FFFFFF';
+        const cardFg = getReadableTextColor(cardBg);
+
+        // Pick a strong CTA color with best contrast against cardBg
+        const ctaCandidates = [mid, rich, soft, darkest];
+        let ctaBg = mid;
+        let bestScore = -1;
+        ctaCandidates.forEach((c) => {
+          const score = getContrastRatio(c, cardBg);
+          if (score > bestScore) {
+            bestScore = score;
+            ctaBg = c;
+          }
+        });
+        const ctaFg = getReadableTextColor(ctaBg);
+
+        // Badge uses a distinct accent
+        const badgeBg = isDarkMood ? soft : soft;
+        const badgeFg = getReadableTextColor(badgeBg);
+
+        const tagBg = getContrastRatio(lightest, cardBg) > 1.25 ? lightest : 'rgba(128,128,128,0.14)';
+        const tagFg = tagBg.startsWith('#') ? getReadableTextColor(tagBg) : cardFg;
+
+        el.previewModeLabel.textContent = `${MODE_LABELS[state.mode]} 스타일 적용 중`;
+        el.previewStage.style.backgroundColor = stageBg;
+        el.previewStage.style.borderColor = isDarkMood ? 'rgba(255,255,255,0.08)' : 'rgba(17,24,39,0.08)';
+
+        el.previewCard.style.backgroundColor = cardBg;
+        el.previewCard.style.color = cardFg;
+        el.previewCard.style.borderColor = isDarkMood ? 'rgba(255,255,255,0.12)' : 'rgba(17,24,39,0.08)';
+
+        el.previewBadge.style.backgroundColor = badgeBg;
+        el.previewBadge.style.color = badgeFg;
+
+        el.previewTag.style.backgroundColor = tagBg;
+        el.previewTag.style.color = tagFg;
+
+        el.previewHeading.style.color = cardFg;
+        el.previewBody.style.color = cardFg;
+
+        el.previewCta.style.backgroundColor = ctaBg;
+        el.previewCta.style.color = ctaFg;
+
+        el.previewGhostBtn.style.color = cardFg;
+        el.previewGhostBtn.style.borderColor = cardFg === '#FFFFFF' ? 'rgba(255,255,255,0.4)' : 'rgba(17,24,39,0.28)';
+
+        el.previewAccentBar.forEach((seg, i) => {
+          seg.style.backgroundColor = state.colors[i];
+        });
+
+        const roles = [
+          { label: '배경', color: stageBg },
+          { label: '카드', color: cardBg },
+          { label: '배지', color: badgeBg },
+          { label: '버튼', color: ctaBg },
+          { label: '텍스트', color: cardFg }
+        ];
+
+        el.roleLegend.innerHTML = roles.map((r) => `
+          <span class="role-chip">
+            <span class="role-dot" style="background-color:${r.color};"></span>
+            <span>${r.label}</span>
+          </span>
+        `).join('');
+      }
+
+      function renderSavedPalettes() {
+        const count = state.saved.length;
+        el.savedCount.textContent = String(count);
+        el.clearAllBtn.style.display = count >= 2 ? 'inline-flex' : 'none';
+
+        if (count === 0) {
+          el.savedContainer.innerHTML = `
+            <div class="empty-state">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path>
+              </svg>
+              <p>아직 저장된 팔레트가 없어요.<br>마음에 드는 조합을 발견하면 <strong>팔레트 저장</strong>을 눌러 보세요.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const list = document.createElement('div');
+        list.className = 'saved-list';
+
+        state.saved.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'saved-item';
+          row.setAttribute('role', 'button');
+          row.setAttribute('tabindex', '0');
+          row.setAttribute('aria-label', `${MODE_LABELS[item.mode] || '팔레트'} 불러오기`);
+
+          const stripes = item.colors.map((c) => `<span style="background-color:${c};"></span>`).join('');
+          const hexSummary = item.colors.join(' · ');
+
+          row.innerHTML = `
+            <div class="saved-bar">${stripes}</div>
+            <div class="saved-meta">
+              <div class="saved-meta-top">
+                <span class="saved-style">${MODE_LABELS[item.mode] || '사용자'}</span>
+                <span class="saved-time">${item.timeLabel || ''}</span>
+              </div>
+              <div class="saved-hexes">${hexSummary}</div>
+            </div>
+            <button type="button" class="delete-btn" data-delete-id="${item.id}" aria-label="저장된 팔레트 삭제">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6h18"></path>
+                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+              </svg>
+            </button>
+          `;
+
+          const loadItem = () => {
+            state.colors = [...item.colors];
+            state.locked = [false, false, false, false, false];
+            if (item.mode && MODE_LABELS[item.mode]) {
+              state.mode = item.mode;
+              syncModeButtons();
+            }
+            renderAll();
+            showToast('저장된 팔레트를 불러왔어요!', state.colors[0]);
+          };
+
+          row.addEventListener('click', (e) => {
+            if (e.target.closest('.delete-btn')) return;
+            loadItem();
+          });
+
+          row.addEventListener('keydown', (e) => {
+            if (e.target.closest('.delete-btn')) return;
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              e.stopPropagation();
+              loadItem();
+            }
+          });
+
+          const delBtn = row.querySelector('.delete-btn');
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.saved = state.saved.filter((entry) => entry.id !== item.id);
+            persistSaved();
+            renderSavedPalettes();
+            showToast('삭제했어요');
+          });
+
+          list.appendChild(row);
+        });
+
+        el.savedContainer.innerHTML = '';
+        el.savedContainer.appendChild(list);
+      }
+
+      function syncModeButtons() {
+        const buttons = el.modeGroup.querySelectorAll('.mode-btn');
+        buttons.forEach((btn) => {
+          const active = btn.dataset.mode === state.mode;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-checked', String(active));
+        });
+      }
+
+      function renderAll() {
+        renderPaletteStrip();
+        renderLivePreview();
+      }
+
+      /* Persistence */
+      function loadSaved() {
+        const raw = safeGetStorage(STORAGE_KEY_SAVED);
+        if (!raw) {
+          state.saved = [];
+          return;
+        }
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            state.saved = parsed.filter(
+              (item) => item && Array.isArray(item.colors) && item.colors.length === 5
+            );
+          }
+        } catch (err) {
+          state.saved = [];
+        }
+      }
+
+      function persistSaved() {
+        safeSetStorage(STORAGE_KEY_SAVED, JSON.stringify(state.saved));
+      }
+
+      function applyTheme(theme) {
+        state.theme = theme === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', state.theme);
+        if (state.theme === 'dark') {
+          el.themeIconSun.style.display = 'inline';
+          el.themeIconMoon.style.display = 'none';
+          el.themeLabel.textContent = '라이트 모드';
+        } else {
+          el.themeIconSun.style.display = 'none';
+          el.themeIconMoon.style.display = 'inline';
+          el.themeLabel.textContent = '다크 모드';
+        }
+        safeSetStorage(STORAGE_KEY_THEME, state.theme);
+      }
+
+      function formatShortTime(date) {
+        const m = date.getMonth() + 1;
+        const d = date.getDate();
+        const hh = String(date.getHours()).padStart(2, '0');
+        const mm = String(date.getMinutes()).padStart(2, '0');
+        return `${m}/${d} ${hh}:${mm}`;
+      }
+
+      /* Events */
+      function triggerGenerate() {
+        el.generateBtn.classList.add('spinning');
+        generatePalette(true);
+        setTimeout(() => {
+          el.generateBtn.classList.remove('spinning');
+        }, 280);
+      }
+
+      el.generateBtn.addEventListener('click', triggerGenerate);
+
+      el.modeGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('.mode-btn');
+        if (!btn) return;
+        const nextMode = btn.dataset.mode;
+        if (!MODE_LABELS[nextMode]) return;
+        state.mode = nextMode;
+        syncModeButtons();
+        generatePalette(true);
+      });
+
+      el.themeToggle.addEventListener('click', () => {
+        applyTheme(state.theme === 'light' ? 'dark' : 'light');
+      });
+
+      el.copyCssBtn.addEventListener('click', () => {
+        const lines = state.colors.map((hex, i) => `  --c${i + 1}: ${hex};`).join('\n');
+        const css = `:root {\n${lines}\n}`;
+        copyText(css, 'CSS 변수를 복사했어요!', state.colors[0]);
+      });
+
+      el.copyAllHexBtn.addEventListener('click', () => {
+        const all = state.colors.join(', ');
+        copyText(all, '전체 HEX 코드를 복사했어요!', state.colors[2]);
+      });
+
+      el.savePaletteBtn.addEventListener('click', () => {
+        const signature = state.colors.join(',');
+        const duplicate = state.saved.some((item) => item.colors.join(',') === signature);
+        if (duplicate) {
+          showToast('이미 저장된 팔레트예요');
+          return;
+        }
+        const entry = {
+          id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          mode: state.mode,
+          colors: [...state.colors],
+          timeLabel: formatShortTime(new Date())
+        };
+        state.saved.unshift(entry);
+        if (state.saved.length > 30) {
+          state.saved = state.saved.slice(0, 30);
+        }
+        persistSaved();
+        renderSavedPalettes();
+        showToast('팔레트를 저장했어요!', state.colors[0]);
+      });
+
+      el.clearAllBtn.addEventListener('click', () => {
+        if (!el.clearAllBtn.classList.contains('confirming')) {
+          el.clearAllBtn.classList.add('confirming');
+          el.clearAllBtn.textContent = '정말 삭제할까요?';
+          clearTimeout(state.confirmClearTimer);
+          state.confirmClearTimer = setTimeout(() => {
+            el.clearAllBtn.classList.remove('confirming');
+            el.clearAllBtn.textContent = '전체 삭제';
+          }, 3000);
+          return;
+        }
+        clearTimeout(state.confirmClearTimer);
+        el.clearAllBtn.classList.remove('confirming');
+        el.clearAllBtn.textContent = '전체 삭제';
+        state.saved = [];
+        persistSaved();
+        renderSavedPalettes();
+        showToast('저장된 팔레트를 모두 삭제했어요');
+      });
+
+      el.previewCta.addEventListener('click', () => {
+        showToast('미리보기 CTA 버튼이에요!', el.previewCta.style.backgroundColor);
+      });
+
+      el.previewGhostBtn.addEventListener('click', () => {
+        showToast('미리보기 보조 버튼이에요!');
+      });
+
+      /* Spacebar shortcut */
+      document.addEventListener('keydown', (e) => {
+        if (e.code !== 'Space' && e.key !== ' ') return;
+        const active = document.activeElement;
+        const tag = active ? active.tagName.toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || (active && active.getAttribute('role') === 'button')) {
+          return;
+        }
+        e.preventDefault();
+        triggerGenerate();
+      });
+
+      /* Init */
+      const savedTheme = safeGetStorage(STORAGE_KEY_THEME);
+      applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+      loadSaved();
+      renderSavedPalettes();
+      generatePalette(false);
+    })();
+  </script>
+</body>
+</html>
